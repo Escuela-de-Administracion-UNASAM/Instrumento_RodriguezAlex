@@ -1,9 +1,9 @@
-# Instrumento_RodriguezAlex
+# Instrumento_RodriguezSalcedo
 
 Generador de cuestionario Likert (1-5) a partir de variables, dimensiones e indicadores, con imagenes JPG y confidencialidad DL
 
 ## Autor
-Alex Rodriguez - Escuela de Administración - UNASAM
+Alex Rodriguez Salcedo - Escuela de Administración - UNASAM
 
 ## ¿Qué hace?
 Es un generador de cuestionarios Likert: usted crea el cuestionario, envía el enlace, recibe las respuestas y las exporta para analizarlas.
