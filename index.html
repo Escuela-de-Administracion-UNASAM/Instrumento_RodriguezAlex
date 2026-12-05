@@ -6,9 +6,11 @@
 <title>Generador de Cuestionario - Rodriguez Alex</title>
 <style>
 body{font-family:Arial,sans-serif;background:#f1f5f9;margin:0;padding:15px}
-.container{max-width:800px;margin:auto;background:white;padding:20px;border-radius:12px;box-shadow:0 4px 15px rgba(0,0,0,.1)}
-h1{color:#1e40af;text-align:center;margin:0}
-.sub{text-align:center;color:#64748b;margin:5px 0 20px}
+.container{max-width:850px;margin:auto;background:white;padding:20px;border-radius:12px;box-shadow:0 4px 15px rgba(0,0,0,.1)}
+.banner{width:100%;height:180px;object-fit:cover;border-radius:10px}
+h1{color:#1e40af;text-align:center;margin:10px 0 0}
+.sub{text-align:center;color:#64748b;margin:5px 0 15px}
+.confid{background:#fef9c3;border:1px solid #facc15;padding:12px;border-radius:10px;font-size:13px;line-height:1.5}
 label{font-weight:bold;display:block;margin-top:15px}
 input,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box;font-size:15px;margin-top:5px}
 textarea{height:110px}
@@ -19,32 +21,53 @@ button{background:#2563eb;color:white;border:none;padding:13px;width:100%;border
 .escala{display:flex;justify-content:space-between;gap:5px}
 .escala label{flex:1;text-align:center;background:white;border:1px solid #cbd5e1;border-radius:8px;padding:8px 2px;font-size:13px;cursor:pointer}
 .escala input{width:auto;margin:auto;display:block}
-.print{margin-top:20px;display:flex;gap:10px}
+.info{background:#eff6ff;border-radius:10px;padding:15px;margin-top:20px}
+.info h3{color:#1e40af;margin:0 0 10px}
+.info li{margin-bottom:8px;line-height:1.5;font-size:14px}
 .print button{background:#16a34a}
 @media print{.no-print{display:none} body{background:white} .container{box-shadow:none}}
 </style>
 </head>
 <body>
 <div class="container">
+<img class="banner" src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=1200&q=80" alt="Trabajo en equipo">
 <h1>📋 Generador de Cuestionario</h1>
 <p class="sub">Instrumento - Rodriguez Alex | UNASAM - Administración</p>
 
+<div class="confid">🔒 <b>CONFIDENCIALIDAD - D.L. y Ley N° 29733:</b> Según la Ley N° 29733, Ley de Protección de Datos Personales y el D.L. N° 1412, esta encuesta es <b>anónima, confidencial y voluntaria</b>. La información recolectada será utilizada únicamente con fines académicos y no será compartida con terceros.</div>
+
 <div class="no-print">
 <label>PASO 1: Tema o variable</label>
-<input id="tema" value="liderazgo" placeholder="Ej: liderazgo">
+<input id="tema" value="liderazgo">
 
 <label>PASO 2: Variable | Dimensión | Indicador (uno por línea)</label>
 <textarea id="datos">Liderazgo | Comunicación | El líder escucha a su equipo
 Liderazgo | Motivación | El líder reconoce el buen trabajo
 Liderazgo | Toma de decisiones | El líder decide con rapidez</textarea>
-
 <button onclick="generar()">Generar Cuestionario →</button>
 </div>
 
 <div id="resultado"></div>
-<div id="botones"></div>
+
+<div class="info">
+<h3>📊 1. Cómo hacer la correlación en JASP</h3>
+<ul>
+<li><b>Pearson:</b> Para variables numéricas y datos normales. En JASP: Regression > Correlation > Pearson. Si p &lt; 0.05 hay relación significativa.</li>
+<li><b>Spearman (Rho):</b> Para datos ordinales como Likert (1-5) o no normales. En JASP: Correlation > Spearman. Es el más recomendado para tu cuestionario.</li>
+<li><b>Tau B de Kendall:</b> Para muestras pequeñas y muchos empates en Likert. En JASP: Correlation > Kendall's Tau-b. Ideal cuando hay muchos valores repetidos.</li>
+<li><b>Interpretación:</b> 0 a 0.2 muy baja, 0.2 a 0.4 baja, 0.4 a 0.6 moderada, 0.6 a 0.8 alta, 0.8 a 1 muy alta.</li>
+</ul>
+<h3>✅ 2. Cómo hacer la contrastación de hipótesis</h3>
+<ul>
+<li><b>Paso 1:</b> Plantea Ho: No existe relación y H1: Sí existe relación entre tus variables.</li>
+<li><b>Paso 2:</b> Nivel de significancia: 0.05 (5%).</li>
+<li><b>Paso 3:</b> En JASP corre la correlación y mira el valor p (p-value).</li>
+<li><b>Paso 4:</b> Decisión: Si p &lt; 0.05 → Rechazas Ho y aceptas H1. Si p &gt; 0.05 → No rechazas Ho.</li>
+<li><b>Ejemplo:</b> Si Rho Spearman = 0.72 y p = 0.001 → Existe relación alta y significativa entre liderazgo y desempeño.</li>
+</ul>
 </div>
 
+</div>
 <script>
 function generar(){
   let tema = document.getElementById('tema').value || 'liderazgo';
@@ -56,13 +79,10 @@ function generar(){
     let partes = linea.split('|');
     let dimension = partes[1] ? partes[1].trim() : 'General';
     let indicador = partes[2] ? partes[2].trim() : partes[0].trim();
-    // Primera letra en minúscula para que la frase suene natural, salvo que empiece con El / La
     n++;
-    html += '<div class="pregunta"><span class="dimen">'+dimension+'</span><p><b>'+n+'.</b> Considera usted que '+indicador.charAt(0).toLowerCase()+indicador.slice(1)+' se cumple en su institución.</p><div class="escala">';
-    let opciones = ['1<br>En desacuerdo','2','3','4','5<br>De acuerdo'];
-    opciones.forEach((op,i)=>{
-      html += '<label><input type="radio" name="p'+n+'"> '+op+'</label>';
-    });
+    html += '<div class="pregunta"><span class="dimen">'+dimension+'</span><p><b>'+n+'.</b> Considera usted que '+indicador.charAt(0).toLowerCase()+indicador.slice(1)+'</p><div class="escala">';
+    let ops = ['1<br>En desacuerdo','2','3','4','5<br>De acuerdo'];
+    ops.forEach((op,i)=>{ html += '<label><input type="radio" name="p'+n+'"> '+op+'</label>'; });
     html += '</div></div>';
   });
   html += '<div class="print no-print"><button onclick="window.print()">🖨️ Imprimir / Guardar PDF</button></div>';
