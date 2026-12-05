@@ -1,64 +1,74 @@
 <!DOCTYPE html>
 <html lang="es">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Instrumento_RodriguezAlex - Generador de Cuestionario</title>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generador de Cuestionario - Rodriguez Alex</title>
 <style>
-body{font-family:Arial;max-width:900px;margin:auto;padding:15px;background:#eef2ff}
-.card{background:#fff;padding:20px;border-radius:18px;margin:12px 0;box-shadow:0 4px 12px #0001}
-input,textarea{width:100%;padding:11px;margin:6px 0;border-radius:10px;border:1px solid #ccc;box-sizing:border-box}
-button{background:#1d4ed8;color:#fff;border:0;padding:12px 20px;border-radius:12px;cursor:pointer;font-weight:bold}
-.preg{border-left:5px solid #1d4ed8;background:#f8faff;padding:15px;border-radius:12px;margin:12px 0}
-.likert{display:flex;gap:5px;text-align:center}
-.likert label{background:#fff;padding:8px;border-radius:12px;flex:1;border:1px solid #ddd;cursor:pointer;font-size:12px}
-.likert img{width:48px;height:48px;border-radius:50%;display:block;margin:5px auto;object-fit:cover}
-.aviso{background:#fef9c3;padding:15px;border-radius:12px}
-</style></head>
+body{font-family:Arial,sans-serif;background:#f1f5f9;margin:0;padding:15px}
+.container{max-width:800px;margin:auto;background:white;padding:20px;border-radius:12px;box-shadow:0 4px 15px rgba(0,0,0,.1)}
+h1{color:#1e40af;text-align:center;margin:0}
+.sub{text-align:center;color:#64748b;margin:5px 0 20px}
+label{font-weight:bold;display:block;margin-top:15px}
+input,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box;font-size:15px;margin-top:5px}
+textarea{height:110px}
+button{background:#2563eb;color:white;border:none;padding:13px;width:100%;border-radius:8px;font-size:16px;font-weight:bold;margin-top:15px;cursor:pointer}
+.pregunta{border:1px solid #e2e8f0;border-radius:10px;padding:15px;margin-top:15px;background:#f8fafc}
+.dimen{display:inline-block;background:#dbeafe;color:#1e40af;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:bold;margin-bottom:8px}
+.pregunta p{font-size:17px;margin:5px 0 12px;line-height:1.4}
+.escala{display:flex;justify-content:space-between;gap:5px}
+.escala label{flex:1;text-align:center;background:white;border:1px solid #cbd5e1;border-radius:8px;padding:8px 2px;font-size:13px;cursor:pointer}
+.escala input{width:auto;margin:auto;display:block}
+.print{margin-top:20px;display:flex;gap:10px}
+.print button{background:#16a34a}
+@media print{.no-print{display:none} body{background:white} .container{box-shadow:none}}
+</style>
+</head>
 <body>
-<h1>📋 Generador de Cuestionario Likert (1-5)</h1>
-<p>Escuela de Administración - UNASAM | Autor: Alex Rodriguez</p>
+<div class="container">
+<h1>📋 Generador de Cuestionario</h1>
+<p class="sub">Instrumento - Rodriguez Alex | UNASAM - Administración</p>
 
-<div class="card">
-<h3>PASO 1: Ingresa Variable, Dimensión e Indicador</h3>
-<input id="titulo" placeholder="Ej: Marketing Digital y Satisfacción del Cliente">
-<textarea id="datos" rows="4" placeholder="Uno por línea, así:&#10;Marketing Digital | Redes Sociales | Publicaciones&#10;Satisfacción | Atención | Rapidez de respuesta"></textarea>
+<div class="no-print">
+<label>PASO 1: Tema o variable</label>
+<input id="tema" value="liderazgo" placeholder="Ej: liderazgo">
+
+<label>PASO 2: Variable | Dimensión | Indicador (uno por línea)</label>
+<textarea id="datos">Liderazgo | Comunicación | El líder escucha a su equipo
+Liderazgo | Motivación | El líder reconoce el buen trabajo
+Liderazgo | Toma de decisiones | El líder decide con rapidez</textarea>
+
 <button onclick="generar()">Generar Cuestionario →</button>
 </div>
 
-<div class="card aviso">
-<h3>🔒 Confidencialidad - D.L. N° 1412 y Ley N° 29733</h3>
-<p>Estimado(a) participante: Su participación es voluntaria, anónima y confidencial. La información será utilizada únicamente con fines académicos, no se revelarán datos personales, conforme a la Ley de Protección de Datos Personales. Puede retirarse en cualquier momento.</p>
-<label><input type="checkbox" id="acepto" style="width:auto"> He leído y acepto participar voluntariamente</label>
-</div>
-
-<div id="salida"></div>
-
-<div class="card">
-<h3>📊 Correlación y Contrastación de Hipótesis - JASP</h3>
-<p><b>Pearson:</b> Variables numéricas, distribución normal. Relación lineal.</p>
-<p><b>Spearman:</b> Datos ordinales / Likert 1-5, no normales. El más usado en tesis.</p>
-<p><b>Tau B de Kendall:</b> Datos ordinales, muestra pequeña o muchos empates.</p>
-<p><b>En JASP:</b> Abrir Excel → Regression → Correlation → Elegir Spearman / Pearson / Kendall → Marcar Report significance.</p>
-<p><b>Hipótesis:</b> H0: No existe relación significativa. H1: Sí existe relación significativa. Nivel 0.05. Si p-valor &lt; 0.05 se rechaza H0 y se acepta H1. Si p-valor &gt; 0.05 no se rechaza H0.</p>
+<div id="resultado"></div>
+<div id="botones"></div>
 </div>
 
 <script>
 function generar(){
-if(!document.getElementById('acepto').checked){alert('Primero acepta la confidencialidad');return;}
-let titulo=document.getElementById('titulo').value||'Cuestionario';
-let lineas=document.getElementById('datos').value.split('\n').filter(l=>l.trim()!='');
-if(lineas.length==0){alert('Escribe al menos 1 indicador');return;}
-let caras=['😡','😕','😐','🙂','😍'];
-let textos=['1 Totalmente en desacuerdo','2 En desacuerdo','3 Neutral','4 De acuerdo','5 Totalmente de acuerdo'];
-let imgs=['https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100','https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100','https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100','https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100','https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100'];
-let html=`<div class="card"><h2>${titulo}</h2><p>Marque del 1 al 5 según su percepción:</p>`;
-lineas.forEach((l,i)=>{
-html+=`<div class="preg"><b>${i+1}. Considera usted que ${l} se cumple adecuadamente.</b><div class="likert">`;
-for(let j=0;j<5;j++){html+=`<label><img src="${imgs[j]}"><span>${caras[j]}</span><br>${textos[j]}<br><input type="radio" name="p${i}"></label>`;}
-html+=`</div></div>`;
-});
-html+=`<button onclick="window.print()">🖨️ Imprimir / Guardar PDF</button> <button onclick="alert('Respuestas guardadas. Exporta a Excel para llevarlo a JASP.')">💾 Guardar Respuestas</button></div>`;
-document.getElementById('salida').innerHTML=html;
-window.scrollTo(0,document.body.scrollHeight);
+  let tema = document.getElementById('tema').value || 'liderazgo';
+  let lineas = document.getElementById('datos').value.trim().split('\n');
+  let html = '<h2 style="text-align:center;text-transform:capitalize">Cuestionario sobre '+tema+'</h2><p style="text-align:center;color:#64748b">Marque del 1 al 5: 1 = Totalmente en desacuerdo | 5 = Totalmente de acuerdo</p>';
+  let n = 0;
+  lineas.forEach(linea=>{
+    if(!linea.trim()) return;
+    let partes = linea.split('|');
+    let dimension = partes[1] ? partes[1].trim() : 'General';
+    let indicador = partes[2] ? partes[2].trim() : partes[0].trim();
+    // Primera letra en minúscula para que la frase suene natural, salvo que empiece con El / La
+    n++;
+    html += '<div class="pregunta"><span class="dimen">'+dimension+'</span><p><b>'+n+'.</b> Considera usted que '+indicador.charAt(0).toLowerCase()+indicador.slice(1)+' se cumple en su institución.</p><div class="escala">';
+    let opciones = ['1<br>En desacuerdo','2','3','4','5<br>De acuerdo'];
+    opciones.forEach((op,i)=>{
+      html += '<label><input type="radio" name="p'+n+'"> '+op+'</label>';
+    });
+    html += '</div></div>';
+  });
+  html += '<div class="print no-print"><button onclick="window.print()">🖨️ Imprimir / Guardar PDF</button></div>';
+  document.getElementById('resultado').innerHTML = html;
+  window.scrollTo(0, document.body.scrollHeight);
 }
 </script>
-</body></html>
+</body>
+</html>
